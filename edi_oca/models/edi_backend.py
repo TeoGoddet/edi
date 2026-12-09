@@ -457,7 +457,8 @@ class EDIBackend(models.Model):
         error = False
         message = None
         try:
-            self._exchange_process(exchange_record)
+            with self.env.cr.savepoint():
+                self._exchange_process(exchange_record)
         except self._swallable_exceptions() as err:
             if self.env.context.get("_edi_process_break_on_error"):
                 raise
